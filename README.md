@@ -1,5 +1,9 @@
 # Bipolar for Windows
 
+> **Installing it?** Download the zip from [Releases](https://github.com/amoghgg/bipolar-win/releases),
+> give it to Claude and say "set this up". The steps it follows are in
+> [SETUP-WITH-CLAUDE.md](SETUP-WITH-CLAUDE.md), which also comes inside the zip.
+
 A terminal workstation with separate **Office** and **Personal** sections, for people who run
 Claude Code in the Windows terminal. No lock screen; it opens straight into work.
 
@@ -28,7 +32,11 @@ interrupts; Ctrl+V pastes; Alt+V pastes an image into Claude). Bipolar uses Ctrl
 
 ## Build and test
 
-- `npm run package` (on a Mac) → `dist/Bipolar-Windows-x64.zip`.
+- `npm run package` (on a Mac, from a clean commit) → `dist/Bipolar-Windows-<version>.zip`: the
+  `Bipolar/` app folder plus SETUP-WITH-CLAUDE.md. Settings shows the version and commit it was
+  built from.
+- To release: bump `version` in `package.json`, commit, `npm run package`, then
+  `git tag v<version> && git push --tags && gh release create v<version> dist/Bipolar-Windows-<version>.zip`.
 - Every push runs `.github/workflows/windows.yml` on a real Windows machine: builds the app,
   installs Claude Code, and runs `test/e2e-win.js` (22 end-to-end checks, including sessions
   surviving the app quitting). The tested build is attached to the run as `Bipolar-Windows-x64`.

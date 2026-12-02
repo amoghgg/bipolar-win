@@ -19,7 +19,7 @@ const HOOK_BIN = path.join(HOME, '.config', 'switchboard', 'bin', IS_WIN ? 'sb-h
 const DAEMON_VERSION = 4;
 // Which build this is (written by `npm run release`; a dev checkout reads git instead).
 const BUILD = (() => {
-  try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'build-info.json'), 'utf8')); } catch {}
+  if (app.isPackaged) try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'build-info.json'), 'utf8')); } catch {}
   try { return { commit: require('child_process').execFileSync('git', ['-C', __dirname, 'rev-parse', '--short', 'HEAD'], { encoding: 'utf8', timeout: 2000 }).trim(), dev: true }; } catch { return {}; }
 })();
 
@@ -819,10 +819,15 @@ function winShortcuts() {
   const link = { target: process.execPath, cwd: path.dirname(process.execPath), appUserModelId: APP_ID, description: 'Bipolar', ...(fs.existsSync(icon) ? { icon, iconIndex: 0 } : {}) };
   const startMenu = path.join(process.env.APPDATA || '', 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Bipolar.lnk');
   try { shell.writeShortcutLink(startMenu, fs.existsSync(startMenu) ? 'replace' : 'create', link); } catch {}
+  // The desktop shortcut is made once; after that it is only kept pointing at this copy (each
+  // version installs into its own folder), and never brought back if the person deleted it.
   const marker = path.join(CONFIG_DIR, '.desktop-shortcut');
+  const desk = path.join(app.getPath('desktop'), 'Bipolar.lnk');
   if (!fs.existsSync(marker)) {
-    try { shell.writeShortcutLink(path.join(app.getPath('desktop'), 'Bipolar.lnk'), 'create', link); } catch {}
+    try { shell.writeShortcutLink(desk, 'create', link); } catch {}
     try { fs.writeFileSync(marker, new Date().toISOString()); } catch {}
+  } else if (fs.existsSync(desk)) {
+    try { shell.writeShortcutLink(desk, 'replace', link); } catch {}
   }
 }
 

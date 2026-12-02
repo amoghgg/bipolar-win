@@ -1,16 +1,16 @@
 {
   "name": "bipolar-win",
   "productName": "Bipolar",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Bipolar for Windows: terminal workspace with separate Office and Personal sections",
   "main": "main.js",
   "private": true,
   "scripts": {
     "start": "electron .",
     "postinstall": "node -e \"if(process.platform==='darwin')for(const a of ['arm64','x64'])try{require('fs').chmodSync('node_modules/node-pty/prebuilds/darwin-'+a+'/spawn-helper',0o755)}catch{}\"",
-    "build": "electron-packager . Bipolar --platform=win32 --arch=x64 --overwrite --out=dist --icon=build/icon.ico --no-asar --win32metadata.CompanyName=Bipolar --win32metadata.FileDescription=Bipolar --win32metadata.ProductName=Bipolar --ignore=^/dist --ignore=^/\\.git --ignore=prebuilds/darwin- --ignore=prebuilds/win32-arm64 --ignore=\\.pdb$ --ignore=node_modules/@mediapipe --ignore=^/test --ignore=^/\\.github",
+    "build": "node -e \"const c=require('child_process').execSync('git rev-parse --short HEAD').toString().trim();require('fs').writeFileSync('build-info.json',JSON.stringify({version:require('./package.json').version,commit:c}))\" && electron-packager . Bipolar --platform=win32 --arch=x64 --overwrite --out=dist --icon=build/icon.ico --no-asar --win32metadata.CompanyName=Bipolar --win32metadata.FileDescription=Bipolar --win32metadata.ProductName=Bipolar --ignore=^/dist --ignore=^/\\.git --ignore=prebuilds/darwin- --ignore=prebuilds/win32-arm64 --ignore=\\.pdb$ --ignore=node_modules/@mediapipe --ignore=^/test --ignore=^/\\.github --ignore=^/scripts",
     "test": "node test/e2e-win.js",
-    "package": "npm run build && cd dist && rm -rf Bipolar Bipolar-Windows-x64.zip && cp -R Bipolar-win32-x64 Bipolar && ditto -c -k --keepParent Bipolar Bipolar-Windows-x64.zip && rm -rf Bipolar"
+    "package": "node scripts/package.js"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.0",
